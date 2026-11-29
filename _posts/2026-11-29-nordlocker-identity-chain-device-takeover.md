@@ -63,7 +63,7 @@ Response:
 ]
 ```
  
-The endpoint accepts a batched `emails[]` parameter, returning an entry for every email that has a NordLocker account and silently dropping the ones that don't — no error, no placeholder, no added latency. A full contact list or breach dump can be checked against NordLocker's user base in a single request, with no prior relationship to any of the resolved accounts.
+The endpoint accepts a batched `emails[]` parameter, returning an entry for every email that has a NordLocker account and silently dropping the ones that don't, no error, no placeholder, no added latency. A full contact list or breach dump can be checked against NordLocker's user base in a single request, with no prior relationship to any of the resolved accounts.
  
 ### Step 2: Use the identity_id to pull the victim's device history
  
@@ -110,7 +110,7 @@ Response:
 }
 ```
  
-Public keys and signatures in this log aren't secret by design — they have to be retrievable for encryption and signature verification to work. But the endpoint returns the *entire* history, not just the current key: every device ever linked, its `device_id`, and the exact timestamp it was created. That's operational metadata a legitimate sharing flow never needs, and it's exactly what feeds step 3: the victim's `device_id`.
+Public keys and signatures in this log aren't secret by design, they have to be retrievable for encryption and signature verification to work. But the endpoint returns the *entire* history, not just the current key: every device ever linked, its `device_id`, and the exact timestamp it was created. That's operational metadata a legitimate sharing flow never needs, and it's exactly what feeds step 3: the victim's `device_id`.
  
 ### Step 3: Take over the leaked device_id
  
@@ -156,14 +156,14 @@ victim   G: user_uuid 9d7fffd3-5a22-4c9b-b6f6-af17e236befd, platform=android, de
 ![Descripción](/assets/img/posts/Screenshot%202026-11-29%20151428.png)
 
  
-Step 3 confirms the server never checks whether `{device_id}` already belongs to the caller, nor validates that `app_user_id` in the body matches the authenticated session — despite `self` in the route name implying exactly that scoping.
+Step 3 confirms the server never checks whether `{device_id}` already belongs to the caller, nor validates that `app_user_id` in the body matches the authenticated session, despite `self` in the route name implying exactly that scoping.
 
 ## Python script
 
 ```bash
 #!/usr/bin/env python3
 """
-NordLocker device-registration IDOR — observable PoC (test accounts only).
+NordLocker device-registration IDOR: observable PoC (test accounts only).
 
 Bug: PUT https://api.nordlocker.com/v1/users/self/devices/{deviceId}
 Any authenticated account can reassign another user's device row by supplying
@@ -342,8 +342,13 @@ What this does **not** impact, to keep the picture accurate: no encrypted file c
 ## Remediation
  
 1. On `PUT /v1/users/self/devices/{device_id}`, require that `{device_id}` already belongs to the authenticated caller before allowing any update; reject otherwise, and only allow creating a *new* row when the ID doesn't exist for any account. Derive ownership from the session, never trust `app_user_id` in the request body.
+   
 2. Apply the relationship check already enforced on `GET /v2/users/identities/map` to `GET /v2/users/identities/trust/keys` and to `GET /v1/identities/{identity_id}` on `crypto-identity.nordlocker.com`.
+   
 3. If a full historical key/device log must remain available for auditing between parties with an existing relationship, restrict unrelated callers to the current key entry only.
+ 
 4. Rate-limit and audit-log the batched `emails[]` lookup.
+ 
 5. Notify a user when their enrolled device is deactivated or replaced, as defense-in-depth against this class of bug.
+ 
 6. Audit other endpoints across both services for the same authenticate-but-don't-authorize pattern, since it has now appeared in three separate places.
