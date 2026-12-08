@@ -146,7 +146,7 @@ Response (200, trimmed):
 }
 ```
  
-This is BigCommerce's internal Admin API v2 order object, surfaced on an unauthenticated public endpoint — including fields like `staff_notes` and `ip_address` that a customer-facing confirmation page has no reason to expose even to the order's rightful owner.
+This is BigCommerce's internal Admin API v2 order object, surfaced on an unauthenticated public endpoint, including fields like `staff_notes` and `ip_address` that a customer-facing confirmation page has no reason to expose even to the order's rightful owner.
  
 ### Step 3: Cross-account enumeration (metadata only, no PII retained)
  
@@ -159,7 +159,7 @@ Order IDs are dense and sequential. Requesting a handful of adjacent IDs with no
 <order_id_5>  customerId=<redacted>  Awaiting Fulfillment  billing=true  lineItems=4
 ```
  
-Every ID returned `200` with a full billing address and line items, including orders placed as a guest (`customerId=0`). Across the small range sampled, order IDs were dense enough that essentially every ID in between was a real order — meaning a script walking the ID space would recover a large fraction of all orders ever placed, not just a few scattered hits.
+Every ID returned `200` with a full billing address and line items, including orders placed as a guest (`customerId=0`). Across the small range sampled, order IDs were dense enough that essentially every ID in between was a real order, meaning a script walking the ID space would recover a large fraction of all orders ever placed, not just a few scattered hits.
  
 ### Step 4: getOrderCoupons
  
@@ -176,7 +176,7 @@ Returned an empty `200` for an order with no coupons applied. The endpoint accep
 ## Root Cause
  
 - The middleware exposes BigCommerce Admin API operations (`getOrder`, `getOrderInfo`) without checking session or ownership server-side.
-- The actual `customerId`/`cart_id` ownership check lives in the `order-confirmation` page's client-side JavaScript, not on the server — so calling the API directly bypasses it completely.
+- The actual `customerId`/`cart_id` ownership check lives in the `order-confirmation` page's client-side JavaScript, not on the server , so calling the API directly bypasses it completely.
 - `getOrder` returns the full admin object rather than a scoped customer-facing DTO, leaking internal fields (`staff_notes`, `ip_address`, `billing_address.email`) that have no reason to reach a public endpoint at all.
  
 ## Impact
