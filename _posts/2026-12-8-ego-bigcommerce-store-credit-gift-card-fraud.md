@@ -280,6 +280,15 @@ Resulting balance:
 {"storeCreditsAmounts":[{"amount":XXXXXXXXXX}]}
 ```
 ![Descripción de la imagen](/assets/img/posts/Screenshot%202026-12-08%20024809.png)
+
+
+
+#### Now you can order any product items for FREE by paying with the Store Credit, and you will get the products the next day delivery in your house
+
+![Descripción de la imagen](/assets/img/posts/E1D0EE0F-316E-4BA2-B300-E87F243894A5_254AEB03-1603-4C18-B926-02D041AEF818.jpg)
+
+![Descripción de la imagen](/assets/img/posts/db961c05-f304-431b-ae8e-34e0cec1131e.jpg)
+
  
 ## Impact
  
