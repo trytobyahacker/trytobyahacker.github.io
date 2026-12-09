@@ -289,6 +289,11 @@ Resulting balance:
 
 ![Descripción de la imagen](/assets/img/posts/db961c05-f304-431b-ae8e-34e0cec1131e.jpg)
 
+
+#### Check your Store Credit, Now see that from £1M to £999,172,02 that's mean we can buy everything from the website for FREE using the Store Credit Wallet
+
+
+ ![Descripción de la imagen](/assets/img/posts/Screenshot%202026-12-09%20155312.png)
  
 ## Impact
  
