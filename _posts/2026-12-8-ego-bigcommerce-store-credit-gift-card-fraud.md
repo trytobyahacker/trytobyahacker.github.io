@@ -1,5 +1,5 @@
 ---
-title: "EGO (BigCommerce): Unauthenticated Privilege Injection in Customer Registration (Mass Assigment) Leads to Arbitrary Store Credit and Real Gift Card Fraud"
+title: "EGO (BigCommerce): Unauthenticated Privilege Injection in Customer Registration (Mass Assignment) Leads to Arbitrary Store Credit and Real Gift Card Fraud"
 date: 2026-12-08
 categories: [Web, BusinessLogic]
 tags: [bugbounty, api, business-logic, access-control, fixed]
@@ -171,6 +171,29 @@ Content-Type: application/json
  
 1. `POST /api/commerce/custom/generateCustomerToken` with the account's session returns an `sso_token`.
 2. The SSO link is opened: `https://egocheckout.com/login/token/<sso_token>?return_to=%2Faccount.php`.
+
+### If is not working, do this next step:
+
+1. Ctrl+C
+2. Go to Console
+3. run this code:
+
+```
+fetch('/checkout-api/checkout-variant/assignment', {
+  method: 'POST',
+  credentials: 'include',
+  headers: {'Content-Type': 'application/json'},
+  body: JSON.stringify({
+    locale: 'uk',
+    customerId: null,
+    requestedVariant: 'control'
+  })
+}).then(r => r.json()).then(console.log);
+```
+
+Now refresh the page.
+
+
 3. Inside the SSO session, a cart is created: `POST https://egocheckout.com/api/storefront/carts` with a physical product (product 32832, variant 220788, £7).
 4. `GET https://egocheckout.com/api/storefront/checkouts/<cartId>`.
  
