@@ -1,6 +1,6 @@
 ---
-title: "EGO: Critical Public Registration on Production CMS Admin Panel Leads to Unauthenticated Admin-Level Access, Log Exposure and Content Write Access"
-date: 2026-12-20 12:00:00 +0000
+title: "EGO: Public Registration on Production CMS Admin Panel Leads to Unauthenticated Admin-Level Access, Log Exposure and Content Write Access"
+date: 2026-12-20 00:00:00 +0000
 categories: [Web, BrokenAccessControl]
 tags: [bugbounty, broken-access-control, access-control, cms, ego, critical, fixed]
 ---
