@@ -182,6 +182,63 @@ Referer: https://cms.ego.co.uk/profile
 ```
  
 Observed: `302`; a later login attempt with the same credentials returned `422`.
+
+
+## Complete Flow Summary
+
+1. GET /sanctum/csrf-cookie
+
+It doesn't register or authenticate anyone: it creates an anonymous session and issues the CSRF token that Laravel requires for any POST.
+
+It returns 204 and sets two cookies:
+
+XSRF-TOKEN: encrypted, URL-encoded CSRF token.
+Session cookie (ego_cms_session in production): identifies the session; it is HttpOnly.
+
+The CSRF token is tied to that session. That's why sending the token alone isn't enough: you must send both cookies.
+
+2. POST /register
+
+Sent with:
+
+```
+Cookie: XSRF-TOKEN=...; ego_cms_session=...
+X-XSRF-TOKEN: the URL-decoded value of the XSRF-TOKEN cookie (%3D → =)
+Content-Type: application/json
+JSON with name, email, password, password_confirmation
+```
+
+Laravel validates the CSRF token against the session. If the session is missing or the token is stale/incorrect → 419 Page Expired. If CSRF passes but the data fails validation → 422.
+
+If the registration is valid:
+
+It creates the account with no email verification or approval.
+It logs the user in automatically.
+It regenerates the session (session()->regenerate()).
+It responds with 302 /dashboard and new cookies (Set-Cookie for XSRF-TOKEN and the session cookie).
+
+The cookies from before registration become obsolete.
+
+3. GET /dashboard
+
+Must be made with the new cookies from the 302 and Accept: text/html.
+
+Correct → 200, title Ego CMS.
+With old cookies and Accept: text/html → 302 /egogate.
+With old cookies and Accept: application/json/XHR → 401 Unauthenticated.
+
+No X-XSRF-TOKEN is needed, and there's no need to call /sanctum/csrf-cookie again for this GET.
+
+4. Login
+
+After registration, login is normally unnecessary, because registration already created the authenticated session. Login is used for a new session or to verify the account:
+
+```
+GET /sanctum/csrf-cookie → new cookies and token.
+POST /login with those cookies, X-XSRF-TOKEN derived from the decoded cookie, and JSON {email,password}.
+302 /dashboard response with new cookies due to session regeneration.
+GET /dashboard using those new cookies → 200.
+```
  
 ## Impact
  
@@ -197,8 +254,6 @@ Observed: `302`; a later login attempt with the same credentials returned `422`.
 **Availability: High**
 - Ability to delete/alter blocks, editions, slots, jobs, logs, or cache could disrupt content delivery and incident response.
 - No outage was actually caused during testing; the 10.0 score reflects the confirmed function set and its operational impact if abused.
- 
-
  
 ## What an Attacker Could Do
  
