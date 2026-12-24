@@ -1,6 +1,6 @@
 ---
-title: "Pakistan GOV CBD Punjab: Critical Unauthenticated Admin Account Creation and OTP Activation Bypass via Mass Assignment"
-date: 2026-12-23 00:00:00 +0000
+title: "Pakistan GOV CBD Punjab: Unauthenticated Admin Account Creation and OTP Activation Bypass via Mass Assignment"
+date: 2026-12-24 00:00:00 +0000
 categories: [Web, BusinessLogic]
 tags: [bugbounty, api, mass-assignment, broken-access-control, privilege-escalation, otp-bypass, fixed, vdp]
 ---
